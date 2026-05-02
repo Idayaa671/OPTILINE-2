@@ -1,0 +1,204 @@
+html, body{
+  width:100%;
+  overflow-x:hidden;
+}
+*{
+  box-sizing:border-box;
+}
+
+body{
+  margin:0;
+  font-family:Poppins, Arial;
+  background:linear-gradient(135deg,#0f172a,#1e3a8a,#0ea5e9);
+  color:white;
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:flex-start;
+  padding:20px;
+}
+
+/* CONTAINER */
+.container{
+  width:100%;
+  max-width:900px;
+  text-align:center;
+}
+
+/* CARD */
+.card{
+  background:rgba(255,255,255,0.1);
+  padding:25px;
+  border-radius:16px;
+  margin-top:20px;
+
+  width:100%;
+  max-width:900px;
+  margin-left:auto;
+  margin-right:auto;
+
+  position:relative;
+  z-index:1;
+}
+
+/* JUDUL */
+h1{
+  font-size:42px;
+  font-weight:800;
+  margin-bottom:10px;
+}
+
+h2{
+  margin-bottom:15px;
+}
+
+/* INPUT */
+input{
+  width:100%;
+  max-width:400px;
+  padding:10px;
+  margin:10px auto;
+  display:block;
+  border-radius:8px;
+  border:none;
+  font-size:16px;
+}
+
+/* BUTTON */
+.btn{
+  padding:12px 18px;
+  border:none;
+  border-radius:10px;
+  background:#2563eb;
+  color:white;
+  cursor:pointer;
+  min-width:130px;
+  margin:6px;
+  position:relative;
+  z-index:10;
+}
+
+.btn:hover{
+  opacity:0.9;
+}
+
+.back{
+  background:#6b7280;
+}
+
+/* MENU */
+.menu{
+  display:flex;
+  gap:10px;
+  justify-content:center;
+  flex-wrap:wrap;
+}
+
+/* SOAL */
+.soal-box{
+  background:rgba(255,255,255,0.12);
+  padding:15px;
+  border-radius:10px;
+  margin:15px auto;
+  line-height:1.6;
+  text-align:left;
+}
+
+/* HIDDEN */
+.hidden{
+  display:none;
+}
+
+/* CHART */
+canvas{
+  width:100% !important;
+  height:auto !important;
+  background:white;
+  border-radius:10px;
+  margin-top:15px;
+  max-height:320px;
+}
+
+/* RESPONSIVE */
+@media(max-width:600px){
+
+  h1{
+    font-size:24px;
+  }
+
+  h2{
+    font-size:18px;
+  }
+
+  .card{
+    padding:15px;
+  }
+
+  .btn{
+    width:100%;
+    margin:5px 0;
+    font-size:14px;
+  }
+
+  input{
+    font-size:14px;
+  }
+
+  .menu{
+    flex-direction:column;
+  }
+}
+
+#chart{
+  margin-top:20px;
+  background:white;
+  border-radius:10px;
+  padding:10px;
+}
+
+#progressBox{
+  margin-bottom:15px;
+}
+
+#progressText{
+  font-weight:bold;
+  margin-bottom:5px;
+}
+
+#progressBarContainer{
+  width:100%;
+  height:12px;
+  background:#ddd;
+  border-radius:10px;
+  overflow:hidden;
+}
+
+#progressBar{
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,#4facfe,#00f2fe);
+  transition:0.3s;
+}
+
+#chart{
+  display:none;
+}
+
+#resultPanel{
+  animation: fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn{
+  from {opacity:0; transform:translateY(10px);}
+  to {opacity:1; transform:translateY(0);}
+}
+
+.app-credit{
+  position: fixed;
+  bottom: 12px;
+  left: 12px;
+  font-size: 15px;
+  color: rgba(0,0,0,0.6);
+  font-family: Arial, sans-serif;
+  z-index: 999;
+}

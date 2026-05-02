@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OPTILINE 2</title>
+
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<div class="app-credit">
+  by Idayya671
+</div>
+<body>
+
+
+<div class="container">
+
+<!-- ================= LANDING ================= -->
+<div id="landing" class="card">
+  <h1>OPTILINE 2</h1>
+  <p>Challenge Optimasi Linear Programming</p>
+
+  <input id="namaAwal" placeholder="Masukkan nama..." />
+
+  <button onclick="lanjutKeLevel()" class="btn">Mulai</button>
+</div>
+
+<!-- ================= PILIH LEVEL ================= -->
+<div id="menuLevel" class="card hidden">
+
+  <h2>Pilih Level</h2>
+
+  <div class="menu">
+    <button onclick="startGame('mudah')" class="btn">Mudah</button>
+    <button onclick="startGame('sedang')" class="btn">Sedang</button>
+    <button onclick="startGame('susah')" class="btn">Susah</button>
+  </div>
+
+  <hr>
+
+<button onclick="showPage('dashboard')" class="btn">
+  📊 Dashboard
+</button>
+
+
+</div>
+
+<!-- ================= GAME ================= -->
+<div id="game" class="card hidden">
+
+  <h2 id="levelTitle"></h2>
+
+  <div id="soal" class="soal-box"></div>
+
+  <input id="jawaban" placeholder="Masukkan nilai Z maksimum">
+
+  <button onclick="cekJawaban()" class="btn">Cek Jawaban</button>
+  <button onclick="nextSoal()" class="btn back">Soal Berikutnya</button>
+
+  <div id="feedback"></div>
+
+  <div id="progressBox">
+  <p id="progressText">Soal 1 / 20</p>
+  <div id="progressBarContainer">
+    <div id="progressBar"></div>
+  </div>
+</div>
+  <canvas id="chart"></canvas>
+
+</div>
+<div id="resultPanel" class="hidden"></div>
+
+<!-- ================= DASHBOARD ================= -->
+  <div id="dashboard" class="card hidden">
+  <h2>📊 Dashboard Hasil</h2>
+
+  <div id="dashboardList"></div>
+
+  <h3>🏆 Leaderboard</h3>
+  <div id="leaderboard"></div>
+
+  
+
+  <button onclick="resetDashboard()" class="btn back">Reset</button>
+  <button onclick="showPage('menu')" class="btn">Kembali</button>
+  <button onclick="exportExcel()" class="btn">
+  📤 Export Excel
+</button>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>    
