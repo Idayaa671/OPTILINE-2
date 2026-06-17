@@ -4,92 +4,539 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>OPTILINE 2</title>
-
-<link rel="stylesheet" href="style.css">
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+html,body{width:100%;overflow-x:hidden;}
+*{box-sizing:border-box;}
+body{
+  margin:0;font-family:Poppins,Arial;
+  background:linear-gradient(135deg,#0f172a,#1e3a8a,#0ea5e9);
+  color:white;min-height:100vh;
+  display:flex;justify-content:center;align-items:flex-start;padding:20px;
+}
+.container{width:100%;max-width:900px;text-align:center;}
+.card{
+  background:rgba(255,255,255,0.1);padding:25px;border-radius:16px;margin-top:20px;
+  width:100%;max-width:900px;margin-left:auto;margin-right:auto;position:relative;z-index:1;
+}
+h1{font-size:42px;font-weight:800;margin-bottom:10px;}
+h2{margin-bottom:15px;}
+input{
+  width:100%;max-width:400px;padding:10px;margin:10px auto;
+  display:block;border-radius:8px;border:none;font-size:16px;
+}
+.btn{
+  padding:12px 18px;border:none;border-radius:10px;background:#2563eb;
+  color:white;cursor:pointer;min-width:130px;margin:6px;position:relative;z-index:10;
+}
+.btn:hover{opacity:0.9;}
+.back{background:#6b7280;}
+.menu{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+.soal-box{
+  background:rgba(255,255,255,0.12);padding:15px;border-radius:10px;
+  margin:15px auto;line-height:1.6;text-align:left;
+}
+.hidden{display:none;}
+canvas{
+  width:100%!important;height:auto!important;background:white;
+  border-radius:10px;margin-top:15px;max-height:320px;
+}
+#chart{margin-top:20px;background:white;border-radius:10px;padding:10px;display:none;}
+#progressBox{margin-bottom:15px;}
+#progressText{font-weight:bold;margin-bottom:5px;}
+#progressBarContainer{width:100%;height:12px;background:#ddd;border-radius:10px;overflow:hidden;}
+#progressBar{height:100%;width:0%;background:linear-gradient(90deg,#4facfe,#00f2fe);transition:0.3s;}
+#resultPanel{animation:fadeIn 0.5s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+/* MODAL PIN */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,0.6);
+  display:flex;justify-content:center;align-items:center;z-index:999;
+}
+.modal-overlay.hidden{display:none;}
+.modal-box{
+  background:linear-gradient(135deg,#1e3a8a,#0f172a);
+  border:1px solid rgba(255,255,255,0.2);padding:30px 25px;
+  border-radius:16px;text-align:center;max-width:340px;width:90%;
+  box-shadow:0 10px 40px rgba(0,0,0,0.5);
+}
+.modal-box p{font-size:14px;opacity:0.85;margin-bottom:14px;}
+.pin-error{color:#f87171;font-size:13px;font-weight:bold;}
+.pin-success{color:#4ade80;font-size:13px;font-weight:bold;}
+.app-credit{
+  position:fixed;bottom:12px;left:12px;font-size:15px;
+  color:rgba(255,255,255,0.5);font-family:Arial,sans-serif;z-index:999;
+}
+/* Toast notifikasi */
+#toast{
+  position:fixed;bottom:20px;right:20px;background:#1e3a8a;color:white;
+  padding:12px 20px;border-radius:10px;font-size:14px;z-index:9999;
+  opacity:0;transition:opacity 0.3s;pointer-events:none;
+}
+#toast.show{opacity:1;}
+/* Tabel dashboard */
+table{color:white;}
+table th,table td{padding:6px 10px;}
+@media(max-width:600px){
+  h1{font-size:24px;}h2{font-size:18px;}.card{padding:15px;}
+  .btn{width:100%;margin:5px 0;font-size:14px;}input{font-size:14px;}.menu{flex-direction:column;}
+}
+</style>
 </head>
-
-<div class="app-credit">
-  by Idayya671
-</div>
 <body>
 
+<div class="app-credit">by Idayya671</div>
+
+<div id="toast"></div>
 
 <div class="container">
 
-<!-- ================= LANDING ================= -->
+<!-- LANDING -->
 <div id="landing" class="card">
   <h1>OPTILINE 2</h1>
   <p>Challenge Optimasi Linear Programming</p>
-
   <input id="namaAwal" placeholder="Masukkan nama..." />
-
-  <button onclick="lanjutKeLevel()" class="btn">Mulai</button>
+  <button id="btnMulai" class="btn">Mulai</button>
 </div>
 
-<!-- ================= PILIH LEVEL ================= -->
+<!-- PILIH LEVEL -->
 <div id="menuLevel" class="card hidden">
-
   <h2>Pilih Level</h2>
-
   <div class="menu">
-    <button onclick="startGame('mudah')" class="btn">Mudah</button>
-    <button onclick="startGame('sedang')" class="btn">Sedang</button>
-    <button onclick="startGame('susah')" class="btn">Susah</button>
+    <button id="btnMudah" class="btn">Mudah</button>
+    <button id="btnSedang" class="btn">Sedang</button>
+    <button id="btnSusah" class="btn">Susah</button>
   </div>
-
   <hr>
-
-<button onclick="showPage('dashboard')" class="btn">
-  📊 Dashboard
-</button>
-
-
+  <button id="btnDashboard" class="btn">📊 Dashboard</button>
 </div>
 
-<!-- ================= GAME ================= -->
+<!-- GAME -->
 <div id="game" class="card hidden">
-
   <h2 id="levelTitle"></h2>
-
   <div id="soal" class="soal-box"></div>
-
   <input id="jawaban" placeholder="Masukkan nilai Z maksimum">
-
-  <button onclick="cekJawaban()" class="btn">Cek Jawaban</button>
-  <button onclick="nextSoal()" class="btn back">Soal Berikutnya</button>
-
+  <button id="btnCek" class="btn">Cek Jawaban</button>
+  <button id="btnNext" class="btn back">Soal Berikutnya</button>
   <div id="feedback"></div>
-
   <div id="progressBox">
-  <p id="progressText">Soal 1 / 20</p>
-  <div id="progressBarContainer">
-    <div id="progressBar"></div>
+    <p id="progressText">Soal 1 / 20</p>
+    <div id="progressBarContainer"><div id="progressBar"></div></div>
   </div>
-</div>
   <canvas id="chart"></canvas>
-
 </div>
+
 <div id="resultPanel" class="hidden"></div>
 
-<!-- ================= DASHBOARD ================= -->
-  <div id="dashboard" class="card hidden">
-  <h2>📊 Dashboard Hasil</h2>
-
-  <div id="dashboardList"></div>
-
-  <h3>🏆 Leaderboard</h3>
-  <div id="leaderboard"></div>
-
-  
-
-  <button onclick="resetDashboard()" class="btn back">Reset</button>
-  <button onclick="showPage('menu')" class="btn">Kembali</button>
-  <button onclick="exportExcel()" class="btn">
-  📤 Export Excel
-</button>
+<!-- MODAL PIN -->
+<div id="modalPin" class="modal-overlay hidden">
+  <div class="modal-box">
+    <h2>🔐 Akses Guru</h2>
+    <p>Masukkan kode PIN untuk mengakses Dashboard</p>
+    <input id="inputPin" type="password" placeholder="Masukkan PIN..." maxlength="6" />
+    <div id="pinFeedback" style="min-height:20px;margin:6px 0;"></div>
+    <div style="display:flex;gap:10px;justify-content:center;">
+      <button id="btnCekPin" class="btn">Masuk</button>
+      <button id="btnBatalPin" class="btn back">Batal</button>
+    </div>
+  </div>
 </div>
 
-<script src="script.js"></script>
+<!-- DASHBOARD -->
+<div id="dashboard" class="card hidden">
+  <h2>📊 Dashboard Hasil</h2>
+  <div id="dashboardList"></div>
+  <h3>🏆 Leaderboard</h3>
+  <div id="leaderboard"></div>
+  <div style="margin-top:15px;">
+    <button id="btnReset" class="btn back">🗑️ Reset Data</button>
+    <button id="btnKembali" class="btn">🔙 Kembali</button>
+    <button id="btnExport" class="btn">📤 Export CSV</button>
+  </div>
+</div>
+
+</div><!-- /container -->
+
+<script type="module">
+// ===== FIREBASE =====
+import { initializeApp }       from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, push, onValue, remove, get }
+                                from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey:            "AIzaSyDDK_JPNuvm4JLYEQTCkQLSf5l-1whEuC0",
+  authDomain:        "optiline-2-f34c5.firebaseapp.com",
+  databaseURL:       "https://optiline-2-f34c5-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId:         "optiline-2-f34c5",
+  storageBucket:     "optiline-2-f34c5.firebasestorage.app",
+  messagingSenderId: "611319174397",
+  appId:             "1:611319174397:web:b62d39bea0cdc28f7b5a94",
+  measurementId:     "G-ZWJBSPK3N6"
+};
+const fbApp   = initializeApp(firebaseConfig);
+const db      = getDatabase(fbApp);
+const skorRef = ref(db, "optiline_skor");
+
+// ===== TOAST =====
+function toast(msg, warna="#1e3a8a"){
+  let el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.background = warna;
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 2800);
+}
+
+// ===== STATE =====
+const KODE_PIN = "1234"; // 🔑 Ganti PIN di sini
+let gameActive = false;
+let chart      = null;
+let soalList   = [], index = 0, skor = 0, waktu = 0, timer = null;
+let level = "", namaUser = "";
+
+const levelConfig = {
+  mudah:  { jumlah:20,  waktu:900,  poin:10 },
+  sedang: { jumlah:35,  waktu:1200, poin:15 },
+  susah:  { jumlah:50,  waktu:2100, poin:20 }
+};
+
+// ===== HELPER =====
+function rand(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+
+function showPage(page){
+  ["landing","menuLevel","game","resultPanel","dashboard"]
+    .forEach(id => document.getElementById(id).classList.add("hidden"));
+  const map = { home:"landing", menu:"menuLevel", game:"game", dashboard:"dashboard" };
+  if(map[page]) document.getElementById(map[page]).classList.remove("hidden");
+}
+
+// ===== LANDING =====
+document.getElementById("btnMulai").addEventListener("click", () => {
+  let nama = document.getElementById("namaAwal").value.trim();
+  if(!nama){ alert("Masukkan nama dulu!"); return; }
+  namaUser = nama;
+  showPage("menu");
+});
+
+// ===== LEVEL =====
+document.getElementById("btnMudah").addEventListener("click",  () => startGame("mudah"));
+document.getElementById("btnSedang").addEventListener("click", () => startGame("sedang"));
+document.getElementById("btnSusah").addEventListener("click",  () => startGame("susah"));
+
+function startGame(lv){
+  gameActive = true; level = lv; index = 0; skor = 0;
+  waktu    = levelConfig[lv].waktu;
+  soalList = generateSoal(levelConfig[lv].jumlah);
+  showPage("game");
+  startTimer();
+  tampilSoal();
+}
+
+// ===== TIMER =====
+function startTimer(){
+  clearInterval(timer);
+  timer = setInterval(() => {
+    if(!gameActive) return;
+    waktu--;
+    let m = Math.floor(waktu/60), s = waktu%60;
+    document.getElementById("levelTitle").innerText =
+      `${namaUser} | ${level.toUpperCase()} | ${m}:${s.toString().padStart(2,"0")}`;
+    if(waktu<=0) selesaiGame();
+  },1000);
+}
+
+// ===== SOAL =====
+function generateSoal(n){
+  const konteks=[
+    "Petani menerapkan sistem tumpang sari jagung dan kacang tanah",
+    "Lahan pertanian menanam padi dan cabai secara bersamaan (tumpang sari)",
+    "Petani mengelola kebun singkong dan kacang hijau dalam satu lahan",
+    "Sistem tumpang sari jagung dan kedelai untuk meningkatkan hasil panen",
+    "Budidaya sayuran bayam dan sawi dalam lahan terbatas dengan sistem tumpang sari",
+    "Petani hortikultura menanam tomat dan cabai dalam satu lahan produktif",
+    "Lahan pertanian memadukan tanaman padi dan kacang panjang",
+    "Sistem tumpang sari jagung manis dan kacang tanah untuk efisiensi lahan"
+  ];
+  let arr=[];
+  for(let i=0;i<n;i++){
+    let a=rand(3,12),b=rand(2,10),k1=rand(15,60),k2=rand(15,60);
+    let tipe=Math.random(), ctx=konteks[rand(0,konteks.length-1)], soal="";
+    if(tipe<0.4){
+      soal=`${ctx}.\nKeuntungan produk X = ${a}, Y = ${b}.\n\nKeterbatasan:\n- bahan baku: x + y <= ${k1}\n- waktu produksi: 2x + y <= ${k2}\n\nTentukan keuntungan maksimum!`;
+    } else if(tipe<0.75){
+      soal=`Diberikan fungsi tujuan:\nZ = ${a}x + ${b}y\n\nDengan kendala:\nx + y <= ${k1}\n2x + y <= ${k2}\nx >= 0, y >= 0\n\nTentukan nilai maksimum Z!`;
+    } else {
+      soal=`${ctx}.\n\nFungsi keuntungan:\nZ = ${a}x + ${b}y\n\nDengan kendala:\nx + y <= ${k1}\n2x + y <= ${k2}\nx >= 0, y >= 0\n\nTentukan nilai maksimum Z!`;
+    }
+    let titik=[
+      {x:0,y:0},{x:k1,y:0},{x:k2/2,y:0},{x:0,y:k1},{x:0,y:k2},
+      {x:k2-k1, y:k1-(k2-k1)}
+    ].filter(t=>t.x>=0&&t.y>=0&&t.x+t.y<=k1&&2*t.x+t.y<=k2);
+    let map=new Map();
+    titik.forEach(t=>map.set(`${t.x.toFixed(4)}-${t.y.toFixed(4)}`,t));
+    titik=Array.from(map.values());
+    if(!titik.length) titik=[{x:0,y:0}];
+    let max={nilai:-Infinity,x:0,y:0};
+    titik.forEach(t=>{ let z=a*t.x+b*t.y; if(z>max.nilai) max={nilai:z,x:t.x,y:t.y}; });
+    arr.push({soal,jawaban:Math.round(max.nilai),detail:{a,b,k1,k2,titik,max}});
+  }
+  return arr;
+}
+
+function tampilSoal(){
+  let s=soalList[index];
+  document.getElementById("soal").innerHTML=`<h3>Soal ${index+1}</h3><pre class="soal-box">${s.soal}</pre>`;
+  document.getElementById("jawaban").value="";
+  document.getElementById("jawaban").disabled=false;
+  document.getElementById("feedback").innerHTML="";
+  updateProgress();
+}
+
+// ===== CEK JAWABAN =====
+document.getElementById("btnCek").addEventListener("click", () => {
+  let input=document.getElementById("jawaban");
+  let user=parseFloat(input.value);
+  if(isNaN(user)){alert("Masukkan angka!");return;}
+  let data=soalList[index], benar=data.jawaban, html="";
+  if(Math.abs(user-benar)<1){
+    skor+=levelConfig[level].poin;
+    html+="✅ Jawaban Benar<br><br>";
+  } else {
+    html+=`❌ Jawaban Salah<br>Jawaban benar: <b>${benar}</b><br><br>`;
+  }
+  html+=buatPembahasan(data);
+  document.getElementById("feedback").innerHTML=html;
+  input.disabled=true;
+  document.getElementById("chart").style.display="block";
+  gambarGrafik(data);
+  setTimeout(()=>{ if(index>=soalList.length-1) setTimeout(()=>selesaiGame(),300); },500);
+});
+
+// ===== NEXT SOAL =====
+document.getElementById("btnNext").addEventListener("click", () => {
+  index++;
+  if(index>=soalList.length){selesaiGame();return;}
+  tampilSoal();
+  document.getElementById("jawaban").disabled=false;
+  if(chart){chart.destroy();chart=null;}
+  document.getElementById("chart").style.display="none";
+});
+
+function updateProgress(){
+  document.getElementById("progressText").innerText=`Soal ${index+1} / ${soalList.length}`;
+  document.getElementById("progressBar").style.width=((index+1)/soalList.length*100)+"%";
+}
+
+// ===== SELESAI =====
+function selesaiGame(){
+  document.getElementById("feedback").innerHTML="";
+  document.getElementById("chart").style.display="none";
+  if(!gameActive) return;
+  gameActive=false;
+  clearInterval(timer);
+  let totalSoal=soalList.length, skorMaks=totalSoal*levelConfig[level].poin;
+  let persen=(skor/skorMaks)*100;
+  simpanSkor();
+  let fb="";
+  if(persen>=85)       fb="🔥 Luar biasa! Kamu sangat menguasai materi program linear.";
+  else if(persen>=60)  fb="👍 Bagus! Pemahaman sudah baik, tapi masih bisa ditingkatkan.";
+  else if(persen>=40)  fb="⚠️ Cukup, perlu latihan lebih banyak terutama titik pojok.";
+  else                 fb="💡 Jangan menyerah! Ulangi materi untuk memahami konsep maksimum.";
+  document.getElementById("game").classList.add("hidden");
+  document.getElementById("resultPanel").classList.remove("hidden");
+  document.getElementById("resultPanel").innerHTML=`
+    <div class="card">
+      <h2>🎉 Hasil Akhir</h2>
+      <h3>${namaUser}</h3>
+      <p>Level: ${level.toUpperCase()}</p>
+      <p><b>Skor: ${skor}</b></p>
+      <p style="margin-top:10px;">${fb}</p>
+      <hr>
+      <h3>📊 Ringkasan Hasil</h3>
+      <p>✔ Total Soal: ${totalSoal}</p>
+      <p>✔ Skor Kamu: ${skor}</p>
+      <p>✔ Skor Maksimum: ${skorMaks}</p>
+      <p>✔ Persentase: ${persen.toFixed(1)}%</p>
+      <button id="btnKembaliResult" class="btn">🔙 Kembali ke Menu</button>
+    </div>`;
+  document.getElementById("btnKembaliResult").addEventListener("click",()=>{
+    index=0;skor=0;waktu=0;
+    if(chart){chart.destroy();chart=null;}
+    showPage("menu");
+  });
+}
+
+// ===== PEMBAHASAN =====
+function buatPembahasan(data){
+  let d=data.detail;
+  let html=`<hr><h3>📘 Pembahasan Lengkap</h3>`;
+  html+=`<b>1. Fungsi Tujuan</b><br>Z = ${d.a}x + ${d.b}y<br><br>`;
+  html+=`<b>2. Titik Pojok</b><br>
+    <table border="1" style="width:100%;border-collapse:collapse;color:#000;">
+    <tr><th>Titik</th><th>Perhitungan</th><th>Z</th></tr>`;
+  let maxZ=-Infinity, best=null;
+  d.titik.forEach(t=>{
+    let z=d.a*t.x+d.b*t.y;
+    if(z>maxZ){maxZ=z;best=t;}
+    html+=`<tr><td>(${t.x.toFixed(1)},${t.y.toFixed(1)})</td>
+      <td>${d.a}×${t.x.toFixed(1)}+${d.b}×${t.y.toFixed(1)}</td>
+      <td><b>${z.toFixed(1)}</b></td></tr>`;
+  });
+  html+=`</table><br>`;
+  if(best) html+=`<b>3. Nilai terbesar</b> pada titik (${best.x.toFixed(1)},${best.y.toFixed(1)})<br>`;
+  html+=`<b>Kesimpulan:</b> Z maksimum = <b>${maxZ.toFixed(1)}</b><br>`;
+  return html;
+}
+
+// ===== GRAFIK =====
+function gambarGrafik(data){
+  let d=data.detail;
+  if(chart){chart.destroy();}
+  let ctx=document.getElementById("chart").getContext("2d");
+  chart=new Chart(ctx,{
+    type:"scatter",
+    data:{datasets:[
+      {label:"x+y="+d.k1,   data:[{x:0,y:d.k1},{x:d.k1,y:0}],showLine:true,borderColor:"#3b82f6"},
+      {label:"2x+y="+d.k2,  data:[{x:0,y:d.k2},{x:d.k2/2,y:0}],showLine:true,borderColor:"#ef4444"},
+      {label:"Titik Pojok",  data:d.titik.map(t=>({x:t.x,y:t.y})),pointRadius:6,backgroundColor:"#22c55e"}
+    ]},
+    options:{responsive:true,scales:{
+      x:{type:"linear",position:"bottom",title:{display:true,text:"X"}},
+      y:{title:{display:true,text:"Y"}}
+    }}
+  });
+}
+
+// ===== FIREBASE: SIMPAN =====
+function simpanSkor(){
+  let entry={
+    nama:namaUser, level:level, skor:skor,
+    waktu:new Date().toLocaleString("id-ID"),
+    timestamp: Date.now()
+  };
+  push(skorRef, entry)
+    .then(()=> toast("✅ Skor tersimpan!", "#16a34a"))
+    .catch(err=>{
+      toast("⚠️ Gagal simpan ke server, disimpan lokal.", "#b45309");
+      let local=JSON.parse(localStorage.getItem("optiline_backup")||"[]");
+      local.push(entry);
+      localStorage.setItem("optiline_backup", JSON.stringify(local));
+    });
+}
+
+// ===== FIREBASE: TAMPIL DASHBOARD =====
+function tampilDashboard(){
+  document.getElementById("dashboardList").innerHTML="<p>⏳ Memuat data...</p>";
+  get(skorRef).then(snapshot=>{
+    if(!snapshot.exists()){
+      document.getElementById("dashboardList").innerHTML="<p>Belum ada data</p>";
+      return;
+    }
+    let arr=[];
+    snapshot.forEach(c=>arr.push(c.val()));
+    arr.sort((a,b)=>(b.timestamp||0)-(a.timestamp||0));
+    let recent=arr.slice(0,20);
+    let html=`<table border="1" style="width:100%;border-collapse:collapse;">
+      <tr><th>Nama</th><th>Level</th><th>Skor</th><th>Waktu</th></tr>`;
+    recent.forEach(d=>{
+      html+=`<tr><td>${d.nama}</td><td>${d.level}</td><td>${d.skor}</td><td>${d.waktu}</td></tr>`;
+    });
+    html+="</table>";
+    document.getElementById("dashboardList").innerHTML=html;
+  }).catch(()=>{
+    document.getElementById("dashboardList").innerHTML="<p>❌ Gagal memuat data. Periksa koneksi.</p>";
+  });
+}
+
+// ===== FIREBASE: LEADERBOARD =====
+function tampilLeaderboard(){
+  document.getElementById("leaderboard").innerHTML="<p>⏳ Memuat leaderboard...</p>";
+  get(skorRef).then(snapshot=>{
+    if(!snapshot.exists()){
+      document.getElementById("leaderboard").innerHTML="<p>Belum ada data</p>";
+      return;
+    }
+    let arr=[];
+    snapshot.forEach(c=>arr.push(c.val()));
+    arr.sort((a,b)=>b.skor-a.skor);
+    let top=arr.slice(0,5);
+    let medal=["🥇","🥈","🥉","4️⃣","5️⃣"];
+    let html=`<table border="1" style="width:100%;border-collapse:collapse;">
+      <tr><th>Rank</th><th>Nama</th><th>Skor</th><th>Level</th></tr>`;
+    top.forEach((d,i)=>{
+      html+=`<tr><td>${medal[i]}</td><td>${d.nama}</td><td>${d.skor}</td><td>${d.level}</td></tr>`;
+    });
+    html+="</table>";
+    document.getElementById("leaderboard").innerHTML=html;
+  }).catch(()=>{
+    document.getElementById("leaderboard").innerHTML="<p>❌ Gagal memuat leaderboard.</p>";
+  });
+}
+
+// ===== FIREBASE: RESET =====
+document.getElementById("btnReset").addEventListener("click", ()=>{
+  if(confirm("Yakin ingin hapus SEMUA data dari server?")){
+    remove(skorRef)
+      .then(()=>{ toast("✅ Semua data dihapus.","#16a34a"); tampilDashboard(); tampilLeaderboard(); })
+      .catch(err=>toast("❌ Gagal hapus: "+err.message,"#dc2626"));
+  }
+});
+
+// ===== FIREBASE: EXPORT CSV =====
+document.getElementById("btnExport").addEventListener("click", ()=>{
+  get(skorRef).then(snapshot=>{
+    if(!snapshot.exists()){alert("Data masih kosong!");return;}
+    let arr=[];
+    snapshot.forEach(c=>arr.push(c.val()));
+    let csv=["Nama,Level,Skor,Waktu",...arr.map(d=>`${d.nama},${d.level},${d.skor},${d.waktu}`)].join("\n");
+    let blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});
+    let link=document.createElement("a");
+    link.href=URL.createObjectURL(blob);
+    link.setAttribute("download","rekap_nilai_optiline.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }).catch(err=>toast("❌ Gagal export: "+err.message,"#dc2626"));
+});
+
+// ===== KEMBALI DARI DASHBOARD =====
+document.getElementById("btnKembali").addEventListener("click", ()=> showPage("menu"));
+
+// ===== PIN GURU =====
+document.getElementById("btnDashboard").addEventListener("click", ()=>{
+  document.getElementById("inputPin").value="";
+  document.getElementById("pinFeedback").innerHTML="";
+  document.getElementById("modalPin").classList.remove("hidden");
+  setTimeout(()=>document.getElementById("inputPin").focus(),100);
+});
+
+document.getElementById("btnBatalPin").addEventListener("click", ()=>{
+  document.getElementById("modalPin").classList.add("hidden");
+});
+
+document.getElementById("btnCekPin").addEventListener("click", cekPin);
+
+document.getElementById("inputPin").addEventListener("keydown", e=>{
+  if(e.key==="Enter") cekPin();
+});
+
+function cekPin(){
+  let pin=document.getElementById("inputPin").value.trim();
+  let fb=document.getElementById("pinFeedback");
+  if(pin===KODE_PIN){
+    fb.innerHTML=`<span class="pin-success">✅ PIN benar! Memuat dashboard...</span>`;
+    setTimeout(()=>{
+      document.getElementById("modalPin").classList.add("hidden");
+      showPage("dashboard");
+      tampilDashboard();
+      tampilLeaderboard();
+    },700);
+  } else {
+    fb.innerHTML=`<span class="pin-error">❌ PIN salah! Coba lagi.</span>`;
+    document.getElementById("inputPin").value="";
+    document.getElementById("inputPin").focus();
+  }
+}
+</script>
+
 </body>
-</html>    
+</html>
